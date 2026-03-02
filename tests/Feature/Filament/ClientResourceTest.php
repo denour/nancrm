@@ -79,6 +79,32 @@ it('can update a client', function () {
     ]);
 });
 
+it('can trigger whatsapp action on client', function () {
+    $client = Client::factory()->create(['phone' => '5512345678']);
+
+    livewire(ListClients::class)
+        ->assertTableActionVisible('whatsapp', $client);
+});
+
+it('can trigger generate statement action on client', function () {
+    $client = Client::factory()->create();
+
+    livewire(ListClients::class)
+        ->callTableAction('generateStatement', $client, data: [
+            'period_start' => now()->startOfMonth()->toDateString(),
+            'period_end' => now()->toDateString(),
+        ])
+        ->assertNotified();
+});
+
+it('can sort clients by balance', function () {
+    Client::factory()->count(3)->create();
+
+    livewire(ListClients::class)
+        ->sortTable('balance')
+        ->assertSuccessful();
+});
+
 it('requires name when creating a client', function () {
     livewire(CreateClient::class)
         ->fillForm([

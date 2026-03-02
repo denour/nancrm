@@ -4,8 +4,6 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\AccountStatementResource\Pages;
 use App\Models\AccountStatement;
-use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -28,35 +26,6 @@ class AccountStatementResource extends Resource
     public static function canCreate(): bool
     {
         return false;
-    }
-
-    public static function form(Form $form): Form
-    {
-        return $form
-            ->schema([
-                Forms\Components\Select::make('client_id')
-                    ->label('Cliente')
-                    ->relationship('client', 'name')
-                    ->disabled(),
-                Forms\Components\DatePicker::make('period_start')
-                    ->label('Desde')
-                    ->disabled(),
-                Forms\Components\DatePicker::make('period_end')
-                    ->label('Hasta')
-                    ->disabled(),
-                Forms\Components\TextInput::make('total_orders')
-                    ->label('Total Pedidos')
-                    ->prefix('$')
-                    ->disabled(),
-                Forms\Components\TextInput::make('total_payments')
-                    ->label('Total Pagos')
-                    ->prefix('$')
-                    ->disabled(),
-                Forms\Components\TextInput::make('balance')
-                    ->label('Saldo')
-                    ->prefix('$')
-                    ->disabled(),
-            ]);
     }
 
     public static function table(Table $table): Table

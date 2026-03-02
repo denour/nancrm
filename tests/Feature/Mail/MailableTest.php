@@ -7,6 +7,7 @@ use App\Models\AccountStatement;
 use App\Models\Client;
 use App\Models\Order;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 
 it('can send collection reminder email', function () {
     Mail::fake();
@@ -65,4 +66,44 @@ it('renders order status email content', function () {
     $mailable->assertSeeInHtml('Juan');
     $mailable->assertSeeInHtml('Zapatos Nike');
     $mailable->assertSeeInHtml('Entregado');
+});
+
+it('renders account statement email content', function () {
+    $client = Client::factory()->create(['name' => 'Ana Torres']);
+    $statement = AccountStatement::factory()->create([
+        'client_id' => $client->id,
+        'period_start' => '2026-01-01',
+        'period_end' => '2026-01-31',
+        'balance' => 1500.50,
+    ]);
+    $mailable = new AccountStatementMail($client, $statement);
+
+    $mailable->assertSeeInHtml('Ana Torres');
+    $mailable->assertSeeInHtml('01/01/2026');
+    $mailable->assertSeeInHtml('1,500.50');
+});
+
+it('has no attachments when pdf_path is null', function () {
+    $client = Client::factory()->create();
+    $statement = AccountStatement::factory()->create([
+        'client_id' => $client->id,
+        'pdf_path' => null,
+    ]);
+    $mailable = new AccountStatementMail($client, $statement);
+
+    expect($mailable->attachments())->toBeEmpty();
+});
+
+it('has attachment when pdf_path exists and file exists', function () {
+    Storage::fake('local');
+    Storage::put('statements/test.pdf', 'fake-pdf-content');
+
+    $client = Client::factory()->create();
+    $statement = AccountStatement::factory()->create([
+        'client_id' => $client->id,
+        'pdf_path' => 'statements/test.pdf',
+    ]);
+    $mailable = new AccountStatementMail($client, $statement);
+
+    expect($mailable->attachments())->toHaveCount(1);
 });

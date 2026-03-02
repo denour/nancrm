@@ -55,3 +55,11 @@ it('can trigger AI analysis', function () {
         ->call('analyze')
         ->assertSet('insights', 'Los datos muestran tendencias positivas.');
 });
+
+it('handles AI analysis errors gracefully', function () {
+    Http::fake(fn () => throw new \Exception('Connection error'));
+
+    livewire(AiInsightsWidget::class)
+        ->call('analyze')
+        ->assertSet('insights', 'No se pudo obtener el análisis. Verifica la configuración de OpenAI.');
+});

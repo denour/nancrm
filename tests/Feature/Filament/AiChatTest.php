@@ -49,3 +49,19 @@ it('can clear the chat', function () {
         ->assertSet('messages', [])
         ->assertSet('userMessage', '');
 });
+
+it('does not send empty messages', function () {
+    livewire(AiChat::class)
+        ->set('userMessage', '')
+        ->call('sendMessage')
+        ->assertSet('messages', []);
+});
+
+it('handles AI service errors gracefully', function () {
+    Http::fake(fn () => throw new \Exception('Connection error'));
+
+    livewire(AiChat::class)
+        ->set('userMessage', 'Test')
+        ->call('sendMessage')
+        ->assertNotified();
+});

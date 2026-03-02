@@ -83,3 +83,18 @@ it('encodes special characters in whatsapp message', function () {
 
     expect($link)->toContain(urlencode('Hola, ¿cómo estás?'));
 });
+
+it('sends email and creates notification log', function () {
+    \Illuminate\Support\Facades\Mail::fake();
+
+    $client = Client::factory()->create(['email' => 'test@example.com']);
+
+    $service = new NotificationService;
+    $log = $service->sendEmail($client, 'Test Subject', \App\Mail\CollectionReminderMail::class);
+
+    \Illuminate\Support\Facades\Mail::assertQueued(\App\Mail\CollectionReminderMail::class);
+    expect($log)->toBeInstanceOf(NotificationLog::class)
+        ->and($log->channel)->toBe('email')
+        ->and($log->status)->toBe('sent')
+        ->and($log->subject)->toBe('Test Subject');
+});
