@@ -67,12 +67,32 @@ class AccountStatementResource extends Resource
                     ->preload(),
             ])
             ->actions([
+                Tables\Actions\ViewAction::make(),
                 Tables\Actions\Action::make('download')
                     ->label('Descargar PDF')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('info')
                     ->url(fn (AccountStatement $record): ?string => $record->pdf_path ? Storage::url($record->pdf_path) : null)
                     ->visible(fn (AccountStatement $record): bool => (bool) $record->pdf_path)
+                    ->openUrlInNewTab(),
+                Tables\Actions\Action::make('whatsapp')
+                    ->label('Enviar WhatsApp')
+                    ->icon('heroicon-o-chat-bubble-left-ellipsis')
+                    ->color('success')
+                    ->url(function (AccountStatement $record): string {
+                        $client = $record->client;
+                        $phone = preg_replace('/\D/', '', $client->phone ?? '');
+
+                        $message = "Hola {$client->name}, te compartimos tu estado de cuenta:\n\n"
+                            ."Período: {$record->period_start->format('d/m/Y')} - {$record->period_end->format('d/m/Y')}\n"
+                            .'Total Pedidos: $'.number_format($record->total_orders, 2)."\n"
+                            .'Total Pagos: $'.number_format($record->total_payments, 2)."\n"
+                            .'Saldo: $'.number_format($record->balance, 2)."\n\n"
+                            .'Gracias por tu preferencia.';
+
+                        return 'https://wa.me/'.$phone.'?text='.urlencode($message);
+                    })
+                    ->visible(fn (AccountStatement $record): bool => (bool) $record->client?->phone)
                     ->openUrlInNewTab(),
             ])
             ->bulkActions([]);
@@ -87,6 +107,7 @@ class AccountStatementResource extends Resource
     {
         return [
             'index' => Pages\ListAccountStatements::route('/'),
+            'view' => Pages\ViewAccountStatement::route('/{record}'),
         ];
     }
 }
